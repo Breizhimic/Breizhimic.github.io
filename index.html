@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Ewen Parel · projets</title>
+<meta name="description" content="Ewen Parel, élève ingénieur à l'ESILV. Projets personnels : assistant vocal, moteur de rendu en glyphes, inventaire par vision locale, budget hors ligne, études de trading. Recherche un stage en cybersécurité.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121412" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<header class="bandeau">
+  <a class="signature" href="#haut">Ewen Parel</a>
+  <nav aria-label="Sections">
+    <ul>
+      <li><a href="#projets">Projets</a></li>
+      <li><a href="#methode">Méthode</a></li>
+      <li><a href="#competences">Compétences</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </nav>
+  <button class="bouton-theme" type="button" data-bouton-theme hidden>Thème : automatique</button>
+</header>
+
+<main id="contenu">
+
+<section class="intro" id="haut" aria-labelledby="titre">
+  <h1 id="titre">Ewen Parel</h1>
+  <p class="statut">Élève ingénieur en 2<sup>e</sup> année à l'ESILV</p>
+  <p class="chapeau">Je construis des outils qui tournent sur ma propre machine : un assistant vocal, un inventaire de bibliothèque par la vision, un suivi de budget hors ligne, des bots de trading que je mesure avant de les croire. Je cherche un stage de trois mois en cybersécurité à partir de juin 2027, puis une alternance à partir de septembre 2027.</p>
+  <ul class="liens-intro">
+    <li><a href="mailto:ewen.parel@laposte.net">ewen.parel@laposte.net</a></li>
+    <li><a href="https://www.linkedin.com/in/ewen-parel" rel="noopener">LinkedIn</a></li>
+    <li><a href="https://github.com/Breizhimic" rel="noopener">GitHub</a></li>
+  </ul>
+</section>
+
+<section id="projets" aria-labelledby="titre-projets">
+  <h2 id="titre-projets">Projets</h2>
+
+  <div class="grille-projets">
+
+    <article class="projet projet-large">
+      <figure>
+        <img src="img/nova-1200.webp" srcset="img/nova-640.webp 640w, img/nova-1200.webp 1200w" sizes="(min-width: 60rem) 34rem, 100vw" width="1200" height="750" alt="Interface de Nova : un anneau animé au centre, la demande de l'utilisateur et la réponse de l'assistant en dessous.">
+        <figcaption>Interface réelle, échange d'exemple</figcaption>
+      </figure>
+      <div class="corps-large">
+      <h3>Nova</h3>
+      <p class="sous-titre">Assistant vocal pour Windows</p>
+      <p><strong>Problème.</strong> Piloter son PC à la voix sans qu'une phrase mal comprise ferme une application ou envoie un mail.</p>
+      <p>Nova se réveille sur un mot-clé, transcrit la parole sur la machine et choisit parmi plus de 80 outils : applications, fichiers, mails, web, écran, système. Toute action sensible attend une confirmation vocale, et l'accès aux fichiers est limité aux dossiers déclarés.</p>
+      <p class="stack">Python · faster-whisper · Silero VAD · Kokoro · Ollama · Groq</p>
+      <p class="liens-projet"><a href="https://github.com/Breizhimic/nova">Code source<span class="visuellement-cache"> de Nova</span></a></p>
+      </div>
+    </article>
+
+    <article class="projet">
+      <figure>
+        <img src="img/evernight-1200.webp" srcset="img/evernight-640.webp 640w, img/evernight-1200.webp 1200w" sizes="(min-width: 60rem) 32rem, 100vw" width="1200" height="750" loading="lazy" decoding="async" alt="Evernight : une place de ville la nuit, éclairée par des lanternes, avec des habitants dessinés en caractères.">
+      </figure>
+      <h3>Evernight</h3>
+      <p class="sous-titre">Jeu de rôle sur un moteur de rendu en glyphes</p>
+      <p><strong>Problème.</strong> Dessiner une île entière, herbe, eau et personnages compris, uniquement avec des caractères typographiques animés et éclairés en temps réel.</p>
+      <p>Le moteur est écrit en C++ : atlas de glyphes en champ de distance signé, rendu instancié où tout le sol tient en un appel de dessin, vent et reflets calculés dans les shaders. Le temps d'image est passé de 15,3 à 4,5 ms. Le jeu compte environ 1 200 habitants, des combats, des chevaux et des barques.</p>
+      <p class="stack">C++17 · raylib · GLSL · CMake</p>
+      <p class="liens-projet"><a href="https://github.com/Breizhimic/evernight">Code source<span class="visuellement-cache"> d'Evernight</span></a></p>
+    </article>
+
+    <article class="projet">
+      <figure>
+        <img src="img/bibliobot-1200.webp" srcset="img/bibliobot-640.webp 640w, img/bibliobot-1200.webp 1200w" sizes="(min-width: 60rem) 32rem, 100vw" width="1200" height="750" loading="lazy" decoding="async" alt="Deux rangées de mangas dont chaque tranche est encadrée, numérotée et accompagnée du titre lu.">
+      </figure>
+      <h3>BiblioBot</h3>
+      <p class="sous-titre">Inventaire de bibliothèque à partir de photos</p>
+      <p><strong>Problème.</strong> Inventorier des centaines de livres sans tout saisir à la main, et sans envoyer les photos de chez soi à un service en ligne.</p>
+      <p>Le téléphone filme les étagères, le PC découpe les tranches et les lit avec un modèle de vision local. Sur une étagère test de 21 livres, l'OCR seul produisait 33 fiches, dont 8 doublons et 4 livres inventés ; avec le modèle de vision, 21 fiches, sans doublon ni livre inventé.</p>
+      <p class="stack">Python · FastAPI · OpenCV · Ollama · RapidOCR</p>
+      <p class="liens-projet"><a href="https://github.com/Breizhimic/bibliobot">Code source<span class="visuellement-cache"> de BiblioBot</span></a></p>
+    </article>
+
+    <article class="projet">
+      <figure>
+        <img src="img/budgetbot-1200.webp" srcset="img/budgetbot-640.webp 640w, img/budgetbot-1200.webp 1200w" sizes="(min-width: 60rem) 32rem, 100vw" width="1200" height="750" loading="lazy" decoding="async" alt="Tableau de bord de BudgetBot : revenus, dépenses, alertes de dépassement et budget par catégorie.">
+        <figcaption>Données de démonstration</figcaption>
+      </figure>
+      <h3>BudgetBot</h3>
+      <p class="sous-titre">Budget à partir des relevés bancaires</p>
+      <p><strong>Problème.</strong> Catégoriser ses dépenses sans confier ses relevés bancaires à une application tierce.</p>
+      <p>Il importe le CSV de n'importe quelle banque en détectant lui-même encodage, colonnes et formats, puis catégorise par règles apprises et classifieur, avec validation humaine. Il ne fait aucun appel réseau, et son serveur refuse de démarrer s'il est configuré pour écouter ailleurs que sur 127.0.0.1.</p>
+      <p class="stack">Python · Flask · SQLite · pandas · scikit-learn</p>
+      <p class="liens-projet"><a href="https://github.com/Breizhimic/budgetbot">Code source<span class="visuellement-cache"> de BudgetBot</span></a></p>
+    </article>
+
+    <article class="projet">
+      <figure>
+        <img src="img/stationmeteo-1200.webp" srcset="img/stationmeteo-640.webp 640w, img/stationmeteo-1200.webp 1200w" sizes="(min-width: 60rem) 32rem, 100vw" width="1200" height="750" loading="lazy" decoding="async" alt="Écran de la station : températures intérieure et extérieure à gauche, météo de la journée et des trois jours suivants à droite.">
+        <figcaption>Valeurs simulées</figcaption>
+      </figure>
+      <h3>Station météo</h3>
+      <p class="sous-titre">Écran permanent sur Raspberry Pi</p>
+      <p><strong>Problème.</strong> Voir d'un coup d'œil les températures de la maison et les prévisions, sur un écran dédié.</p>
+      <p>Deux capteurs Zigbee remontent leurs mesures par Zigbee2MQTT et Mosquitto jusqu'à une application Flask, affichée en kiosque sur un écran tactile avec les prévisions sur sept jours. Depuis le réseau local, l'interface se consulte seulement : réglages, redémarrage et arrêt ne sont acceptés que depuis l'écran.</p>
+      <p class="stack">Python · Flask · MQTT · Zigbee2MQTT · Raspberry Pi</p>
+      <p class="liens-projet"><a href="https://github.com/Breizhimic/stationmeteo">Code source<span class="visuellement-cache"> de la station météo</span></a></p>
+    </article>
+
+    <article class="projet projet-large inverse">
+      <figure>
+        <img src="img/tradingbot-1200.webp" srcset="img/tradingbot-640.webp 640w, img/tradingbot-1200.webp 1200w" sizes="(min-width: 60rem) 34rem, 100vw" width="1200" height="750" loading="lazy" decoding="async" alt="Tableau de bord de TradingBot : capital, gains, flux de dépêches notées par sentiment, décisions et positions ouvertes.">
+        <figcaption>TradingBot : rejeu d'une séance enregistrée, compte de simulation</figcaption>
+      </figure>
+      <div class="corps-large">
+        <h3>Trading</h3>
+        <p class="sous-titre">Trois projets, une même règle : mesurer avant d'engager de l'argent</p>
+        <p>Frais compris, comparaison à une référence plutôt qu'à zéro, et le résultat est gardé même quand il est négatif.</p>
+        <dl class="sous-projets">
+          <div>
+            <dt><a href="https://github.com/Breizhimic/patternbot">PatternBot</a></dt>
+            <dd>Étude des chandeliers japonais sur 30 paires crypto et un an de bougies horaires. Aucun pattern ne paie ses frais ; le signal le plus net est même inversé.</dd>
+          </div>
+          <div>
+            <dt><a href="https://github.com/Breizhimic/scalpingbot">ScalpingBot</a></dt>
+            <dd>Scalping sur l'or avec MetaTrader 5 : 14 backtests sur 19 mois, puis 11 heures sur compte démo. Meilleure stratégie +10,7 %, contre +68,4 % pour un simple achat. Un verrou empêche le bot de démarrer sur un compte réel.</dd>
+          </div>
+          <div>
+            <dt><a href="https://github.com/Breizhimic/tradingbot">TradingBot</a></dt>
+            <dd>Valeurs du SBF 120 pilotées par l'actualité : sentiment des dépêches par FinBERT, confirmation par plusieurs sources, ordres chez Interactive Brokers sur compte de simulation par défaut.</dd>
+          </div>
+        </dl>
+        <p class="stack">Python · pandas · ccxt · MetaTrader 5 · ib_insync · Transformers · Redis</p>
+      </div>
+    </article>
+
+  </div>
+
+  <h3 class="titre-autres">Autres projets</h3>
+  <ul class="grille-autres">
+    <li class="compact">
+      <h4><a href="https://github.com/Breizhimic/bibliotheque-de-babel">Bibliothèque de Babel</a></h4>
+      <p>La bibliothèque de Borges avec 22 984 symboles : chaque livre se calcule à partir de son adresse, rien n'est stocké. <a href="https://breizhimic.github.io/bibliotheque-de-babel/">Voir le site</a></p>
+      <p class="stack">JavaScript · Python</p>
+    </li>
+    <li class="compact">
+      <h4><a href="https://github.com/Breizhimic/debatbot">DebatBot</a></h4>
+      <p>Débat contradictoire entre agents IA locaux, avec un arbitre qui relève les sophismes et fait la synthèse.</p>
+      <p class="stack">Python · FastAPI · Ollama</p>
+    </li>
+    <li class="compact">
+      <h4><a href="https://github.com/Breizhimic/ia-compagnon">IA Compagnon</a></h4>
+      <p>Messagerie avec une IA locale : mémoire de long terme, synchronisation entre PC et téléphone, appel vocal.</p>
+      <p class="stack">Python · FastAPI · WebSocket · Ollama</p>
+    </li>
+    <li class="compact">
+      <h4><a href="https://github.com/Breizhimic/musicbot">MusicBot</a></h4>
+      <p>Musique procédurale qui suit le niveau sonore de la pièce, ou une description interprétée par un LLM local.</p>
+      <p class="stack">Python · NumPy · FluidSynth · Ollama</p>
+    </li>
+    <li class="compact">
+      <h4><a href="https://github.com/Breizhimic/narrationbot">NarrationBot</a></h4>
+      <p>Co-écriture d'histoires : bible de l'univers tenue à jour, mémoire des choix passés, illustrations générées en local.</p>
+      <p class="stack">Python · Ollama · ComfyUI</p>
+    </li>
+    <li class="compact">
+      <h4><a href="https://github.com/Breizhimic/newsbot">NewsBot</a></h4>
+      <p>Veille sur des flux RSS, Reddit et arXiv, résumée en français par un LLM local et envoyée par mail.</p>
+      <p class="stack">Python · Ollama · SQLite</p>
+    </li>
+  </ul>
+</section>
+
+<section id="methode" aria-labelledby="titre-methode">
+  <h2 id="titre-methode">Ce qui revient d'un projet à l'autre</h2>
+  <div class="grille-methode">
+    <div>
+      <h3>Les données restent sur la machine</h3>
+      <p>Relevés bancaires, photos d'étagères, conversations avec IA Compagnon : tout est traité en local. BudgetBot ne fait aucun appel réseau ; BiblioBot n'envoie que les titres lus, pour les vérifier dans des catalogues publics, et cette vérification se désactive. Nova transcrit la voix sur la machine ; son modèle de langue passe par Groq, avec un repli local.</p>
+    </div>
+    <div>
+      <h3>Une confirmation avant d'agir</h3>
+      <p>Nova demande une confirmation vocale avant d'écrire un fichier, d'envoyer un message ou d'éteindre le PC. Les bots de trading démarrent en simulation, et ScalpingBot refuse un compte réel tant qu'on ne l'a pas explicitement autorisé.</p>
+    </div>
+    <div>
+      <h3>Le moins d'exposition possible</h3>
+      <p>Serveurs liés à 127.0.0.1, accès depuis le téléphone par Tailscale et jeton, actions sensibles réservées au poste local, secrets lus dans l'environnement plutôt qu'écrits dans le code.</p>
+    </div>
+    <div>
+      <h3>Des mesures, même défavorables</h3>
+      <p>Backtests frais compris, comparaison à une référence, défauts de méthode documentés. PatternBot et ScalpingBot concluent tous deux contre la stratégie qu'ils testaient.</p>
+    </div>
+  </div>
+</section>
+
+<section id="competences" aria-labelledby="titre-competences">
+  <h2 id="titre-competences">Compétences</h2>
+  <dl class="competences">
+    <div><dt>Langages</dt><dd>Python, C++, JavaScript, HTML et CSS, SQL, PowerShell, Bash</dd></div>
+    <div><dt>Web et services</dt><dd>FastAPI, Flask, WebSocket, SSE, applications web installables</dd></div>
+    <div><dt>IA locale</dt><dd>Ollama, faster-whisper, Kokoro, ONNX Runtime, modèles de vision, Transformers, scikit-learn</dd></div>
+    <div><dt>Données et mesure</dt><dd>pandas, NumPy, backtests, tests de significativité, pytest</dd></div>
+    <div><dt>Systèmes et réseau</dt><dd>Windows, Raspberry Pi OS, Tailscale, MQTT, Zigbee, Redis, SQLite, Git</dd></div>
+    <div><dt>Rendu temps réel</dt><dd>raylib, GLSL, CMake</dd></div>
+    <div><dt>Associations</dt><dd>Proteus Group, OSIRIS</dd></div>
+  </dl>
+</section>
+
+<section id="contact" aria-labelledby="titre-contact">
+  <h2 id="titre-contact">Contact</h2>
+  <p>Pour un stage ou une alternance, le plus simple est de m'écrire.</p>
+  <ul class="contact">
+    <li><span>E-mail</span> <a href="mailto:ewen.parel@laposte.net">ewen.parel@laposte.net</a></li>
+    <li><span>LinkedIn</span> <a href="https://www.linkedin.com/in/ewen-parel" rel="noopener">linkedin.com/in/ewen-parel</a></li>
+    <li><span>GitHub</span> <a href="https://github.com/Breizhimic" rel="noopener">github.com/Breizhimic</a></li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="pied">
+  <p>Site statique, sans traceur ni ressource externe. © 2026 Ewen Parel</p>
+</footer>
+</body>
+</html>
