@@ -65,6 +65,19 @@
 
     <article class="projet">
       <figure>
+        <img src="img/worldchat-1200.webp" srcset="img/worldchat-640.webp 640w, img/worldchat-1200.webp 1200w" sizes="(min-width: 60rem) 32rem, 100vw" width="1200" height="750" loading="lazy" decoding="async" alt="WorldChat : liste des salons à gauche, conversation à droite où les messages écrits en anglais par Ben s'affichent traduits en français.">
+        <figcaption>Interface réelle, échange d'exemple</figcaption>
+      </figure>
+      <h3>WorldChat</h3>
+      <p class="sous-titre">Messagerie traduite sur l'appareil du destinataire</p>
+      <p><strong>Problème.</strong> Discuter entre langues différentes sans confier ses messages à un service de traduction.</p>
+      <p>Chacun écrit dans sa langue ; le navigateur du destinataire traduit avec un modèle exécuté sur place, et la traduction n'est jamais envoyée au serveur. Côté base, des règles par ligne limitent chacun à ses salons, toutes les écritures passent par des fonctions qui vérifient l'appelant, et les jetons d'invitation ne sont lisibles par aucun client.</p>
+      <p class="stack">TypeScript · React · Supabase · PostgreSQL · Transformers.js · Playwright</p>
+      <p class="liens-projet"><a href="https://github.com/Breizhimic/WorldChat">Code source<span class="visuellement-cache"> de WorldChat</span></a> · <a href="https://breizhimic.github.io/WorldChat/">Ouvrir l'application</a></p>
+    </article>
+
+    <article class="projet">
+      <figure>
         <img src="img/evernight-1200.webp" srcset="img/evernight-640.webp 640w, img/evernight-1200.webp 1200w" sizes="(min-width: 60rem) 32rem, 100vw" width="1200" height="750" loading="lazy" decoding="async" alt="Evernight : une place de ville la nuit, éclairée par des lanternes, avec des habitants dessinés en caractères.">
       </figure>
       <h3>Evernight</h3>
@@ -111,6 +124,18 @@
       <p>Deux capteurs Zigbee remontent leurs mesures par Zigbee2MQTT et Mosquitto jusqu'à une application Flask, affichée en kiosque sur un écran tactile avec les prévisions sur sept jours. Depuis le réseau local, l'interface se consulte seulement : réglages, redémarrage et arrêt ne sont acceptés que depuis l'écran.</p>
       <p class="stack">Python · Flask · MQTT · Zigbee2MQTT · Raspberry Pi</p>
       <p class="liens-projet"><a href="https://github.com/Breizhimic/stationmeteo">Code source<span class="visuellement-cache"> de la station météo</span></a></p>
+    </article>
+
+    <article class="projet">
+      <figure>
+        <img src="img/gamehub-1200.webp" srcset="img/gamehub-640.webp 640w, img/gamehub-1200.webp 1200w" sizes="(min-width: 60rem) 32rem, 100vw" width="1200" height="750" loading="lazy" decoding="async" alt="GameHub : grille de jeux en thème sombre, avec filtres par catégorie et champ de recherche.">
+      </figure>
+      <h3>GameHub</h3>
+      <p class="sous-titre">Dix jeux web et leur vitrine</p>
+      <p><strong>Problème.</strong> Réunir des jeux écrits un par un sur une seule page, simple à compléter.</p>
+      <p>Démineur, Tetris, Space Invaders, Tic Tac Toe contre une IA Minimax, Jeu de la Vie : chaque jeu a son dépôt et se joue dans le navigateur. La vitrine génère ses cartes depuis un seul fichier de données, avec filtres, recherche et statistiques gardées dans le navigateur.</p>
+      <p class="stack">HTML · CSS · JavaScript · Canvas</p>
+      <p class="liens-projet"><a href="https://github.com/Breizhimic/GameHub">Code source<span class="visuellement-cache"> de GameHub</span></a> · <a href="https://breizhimic.github.io/GameHub/">Ouvrir GameHub</a></p>
     </article>
 
     <article class="projet projet-large inverse">
@@ -190,7 +215,7 @@
     </div>
     <div>
       <h3>Le moins d'exposition possible</h3>
-      <p>Serveurs liés à 127.0.0.1, accès depuis le téléphone par Tailscale et jeton, actions sensibles réservées au poste local, secrets lus dans l'environnement plutôt qu'écrits dans le code.</p>
+      <p>Serveurs liés à 127.0.0.1, accès depuis le téléphone par Tailscale et jeton, actions sensibles réservées au poste local, secrets lus dans l'environnement plutôt qu'écrits dans le code. Dans WorldChat, c'est la base elle-même qui refuse ce qui n'est pas autorisé.</p>
     </div>
     <div>
       <h3>Des mesures, même défavorables</h3>
@@ -202,10 +227,10 @@
 <section id="competences" aria-labelledby="titre-competences">
   <h2 id="titre-competences">Compétences</h2>
   <dl class="competences">
-    <div><dt>Langages</dt><dd>Python, C++, JavaScript, HTML et CSS, SQL, PowerShell, Bash</dd></div>
-    <div><dt>Web et services</dt><dd>FastAPI, Flask, WebSocket, SSE, applications web installables</dd></div>
+    <div><dt>Langages</dt><dd>Python, C++, JavaScript, TypeScript, HTML et CSS, SQL, PowerShell, Bash</dd></div>
+    <div><dt>Web et services</dt><dd>FastAPI, Flask, React, Supabase, PostgreSQL et RLS, WebSocket, SSE, applications web installables</dd></div>
     <div><dt>IA locale</dt><dd>Ollama, faster-whisper, Kokoro, ONNX Runtime, modèles de vision, Transformers, scikit-learn</dd></div>
-    <div><dt>Données et mesure</dt><dd>pandas, NumPy, backtests, tests de significativité, pytest</dd></div>
+    <div><dt>Données et mesure</dt><dd>pandas, NumPy, backtests, tests de significativité, pytest, Vitest, Playwright</dd></div>
     <div><dt>Systèmes et réseau</dt><dd>Windows, Raspberry Pi OS, Tailscale, MQTT, Zigbee, Redis, SQLite, Git</dd></div>
     <div><dt>Rendu temps réel</dt><dd>raylib, GLSL, CMake</dd></div>
     <div><dt>Associations</dt><dd>Proteus Group, OSIRIS</dd></div>
