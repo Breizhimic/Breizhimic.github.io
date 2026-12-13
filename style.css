@@ -218,7 +218,7 @@ a:hover > .fleche { transform: translateX(3px); }
   font-family: var(--serif); font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.6rem); font-weight: 600;
   line-height: 1.1; font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
 }
-.valeur small { font-size: 0.5em; font-weight: 500; color: var(--discret); margin-left: 0.15em; }
+.valeur small { font-size: 0.8em; font-weight: 600; color: var(--accent); margin-left: 0.02em; }
 .legende { display: block; margin-top: 0.35rem; font-size: 0.9rem; color: var(--discret); line-height: 1.45; }
 @media (max-width: 52rem) {
   .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); }
