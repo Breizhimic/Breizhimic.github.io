@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>BiblioBot, inventaire par la vision · Ewen Parel</title>
+<meta name="description" content="Étude de cas : BiblioBot, inventaire de bibliothèque à partir de photos, lues par un modèle de vision local. De 33 fiches dont 8 doublons à 21 fiches justes.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121412" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<script src="../../theme.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<header class="bandeau">
+  <div class="conteneur">
+    <a class="signature" href="../../"><span class="monogramme" aria-hidden="true">EP</span>Ewen Parel</a>
+    <nav class="onglets" aria-label="Pages">
+      <ul>
+        <li><a href="../../">Accueil</a></li>
+        <li><a href="../../projets/" aria-current="page">Projets <span class="compteur">16</span></a></li>
+        <li><a href="../../securite/">Sécurité</a></li>
+        <li><a href="../../parcours/">Parcours</a></li>
+      </ul>
+    </nav>
+    <div class="actions">
+      <button class="bouton-theme" type="button" data-bouton-theme hidden>Thème : automatique</button>
+      <a class="bouton bouton-plein bouton-petit" href="mailto:ewen.parel@laposte.net">Me contacter</a>
+    </div>
+  </div>
+</header>
+
+<main id="contenu" class="conteneur">
+
+<nav class="fil-ariane" aria-label="Fil d'Ariane">
+  <ol>
+    <li><a href="../">Projets</a></li>
+    <li aria-current="page">BiblioBot</li>
+  </ol>
+</nav>
+
+<header class="entete-etude">
+  <p class="sur-titre apparait">Étude de cas · vision par ordinateur, en local</p>
+  <h1 class="apparait apparait-2">BiblioBot</h1>
+  <p class="chapeau apparait apparait-3">Inventorier des centaines de livres <strong>sans tout saisir à la main, et sans envoyer les photos de chez soi</strong>.</p>
+  <dl class="fiche apparait apparait-4">
+    <div><dt>Langage</dt><dd>Python</dd></div>
+    <div><dt>Vision</dt><dd>OpenCV, Qwen2.5-VL via Ollama</dd></div>
+    <div><dt>Serveur</dt><dd>FastAPI</dd></div>
+    <div><dd><a class="bouton bouton-petit" href="https://github.com/Breizhimic/bibliobot" rel="noopener">Code source <span class="fleche" aria-hidden="true">→</span></a></dd></div>
+  </dl>
+</header>
+
+<figure class="capture">
+  <img src="../../img/bibliobot-1200.webp" srcset="../../img/bibliobot-640.webp 640w, ../../img/bibliobot-1200.webp 1200w" sizes="(min-width: 72rem) 69rem, 100vw" width="1200" height="750" alt="Deux rangées de mangas dont chaque tranche est encadrée, numérotée et accompagnée du titre lu.">
+  <figcaption>Détection des tranches sur une étagère</figcaption>
+</figure>
+
+<div class="etude">
+  <nav class="sommaire" aria-label="Sommaire">
+    <p>Sommaire</p>
+    <ol>
+      <li><a href="#probleme">Le problème</a></li>
+      <li><a href="#fonctions">Ce que fait BiblioBot</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#securite">Sécurité et fiabilité</a></li>
+      <li><a href="#mesures">Mesures</a></li>
+      <li><a href="#limites">Limites</a></li>
+    </ol>
+  </nav>
+
+  <div>
+    <section id="probleme" aria-labelledby="t-probleme">
+      <h2 id="t-probleme">Le problème</h2>
+<div class="texte">
+<p>Saisir une bibliothèque à la main prend des heures. Les applications qui le font à partir de photos les envoient à un service en ligne, alors que ces photos montrent l'intérieur de chez soi.</p>
+<p>Et l'OCR seul lit mal les tranches : tome imprimé à l'horizontale sur une tranche verticale, auteur aussi gros que le titre, mises en page qui changent entre BD, mangas et romans.</p>
+</div>
+    </section>
+
+    <section id="fonctions" aria-labelledby="t-fonctions">
+      <h2 id="t-fonctions">Ce que fait BiblioBot</h2>
+<ul class="fonctions">
+<li><strong>Scanner dans la page</strong>le téléphone balaie l'étagère ; l'app garde l'image la plus nette toutes les 0,65 s, en pleine résolution</li>
+<li><strong>Lecture locale</strong>tranches découpées par OpenCV, lues par un modèle de vision local, avec repli OCR</li>
+<li><strong>Localisation</strong>meuble, étagère et position de chaque livre</li>
+<li><strong>Vérification</strong>titres confrontés aux catalogues de la BnF et d'Open Library ; désactivable</li>
+<li><strong>Corrections gardées</strong>rescanner met à jour les fiches sans écraser une correction</li>
+<li><strong>Recherche et export</strong>retrouver un livre depuis le téléphone, exporter en Excel</li>
+</ul>
+    </section>
+
+    <section id="architecture" aria-labelledby="t-architecture">
+      <h2 id="t-architecture">Architecture</h2>
+<div class="texte">
+<p>Le téléphone ne sert que de caméra ; le PC fait tout le travail. Douze étapes fiabilisent la lecture : la plupart servent à ne compter chaque livre qu'une fois, et à ne pas en inventer.</p>
+</div>
+<figure class="schema">
+        <div class="defile">
+          <svg viewBox="0 0 660 420" role="img" aria-labelledby="schema-bib-titre schema-bib-desc">
+            <title id="schema-bib-titre">Chaîne de BiblioBot</title>
+            <desc id="schema-bib-desc">Le téléphone envoie les images les plus nettes ; un contrôle d'entrée refuse les images trop petites et les anciennes versions de l'application. Les images sont redressées et découpées, lues par un modèle de vision local, puis les lectures sont assemblées en fiches. Seuls les titres partent vers des catalogues publics, et cette vérification se désactive.</desc>
+            <defs>
+              <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="s-pointe" d="M0 0 L10 5 L0 10 z"/></marker>
+              <marker id="fl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="s-pointe-accent" d="M0 0 L10 5 L0 10 z"/></marker>
+            </defs>
+            <rect class="s-boite" x="20" y="20" width="180" height="80" rx="8"/><text class="s-titre" x="110" y="51" text-anchor="middle">Téléphone</text><text class="s-ligne" x="110" y="72" text-anchor="middle">scanner dans la page</text><text class="s-ligne" x="110" y="88" text-anchor="middle">image la plus nette</text>
+            <rect class="s-garde" x="240" y="20" width="180" height="80" rx="8"/><text class="s-titre" x="330" y="51" text-anchor="middle">Contrôle d'entrée</text><text class="s-ligne" x="330" y="72" text-anchor="middle">moins de 700 px : refusé</text><text class="s-ligne" x="330" y="88" text-anchor="middle">ancienne app : refusée</text>
+            <rect class="s-boite" x="460" y="20" width="180" height="80" rx="8"/><text class="s-titre" x="550" y="51" text-anchor="middle">Découpe</text><text class="s-ligne" x="550" y="72" text-anchor="middle">redressement</text><text class="s-ligne" x="550" y="88" text-anchor="middle">bande des livres</text>
+            <rect class="s-boite" x="460" y="170" width="180" height="80" rx="8"/><text class="s-titre" x="550" y="201" text-anchor="middle">Lecture</text><text class="s-ligne" x="550" y="222" text-anchor="middle">modèle de vision local</text><text class="s-ligne" x="550" y="238" text-anchor="middle">repli OCR</text>
+            <rect class="s-boite" x="240" y="170" width="180" height="80" rx="8"/><text class="s-titre" x="330" y="201" text-anchor="middle">Assemblage</text><text class="s-ligne" x="330" y="222" text-anchor="middle">raccord, suivi, vote</text><text class="s-ligne" x="330" y="238" text-anchor="middle">fantômes retirés</text>
+            <rect class="s-boite" x="20" y="170" width="180" height="80" rx="8"/><text class="s-titre" x="110" y="201" text-anchor="middle">Catalogue</text><text class="s-ligne" x="110" y="222" text-anchor="middle">fiches et position</text><text class="s-ligne" x="110" y="238" text-anchor="middle">corrections verrouillées</text>
+            <rect class="s-garde" x="20" y="320" width="180" height="80" rx="8"/><text class="s-titre" x="110" y="351" text-anchor="middle">BnF, Open Library</text><text class="s-ligne" x="110" y="372" text-anchor="middle">titres seulement</text><text class="s-ligne" x="110" y="388" text-anchor="middle">désactivable</text>
+            <path class="s-trait" d="M200 60 H238" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M420 60 H458" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M550 100 V168" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M460 210 H422" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M240 210 H202" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M110 250 V318" marker-end="url(#fl)"/>
+            <rect class="s-garde" x="470" y="352" width="16" height="16" rx="3"/><text class="s-ligne" x="496" y="365">garde-fou</text>
+          </svg>
+        </div>
+        <figcaption>Les photos restent sur le PC. Seuls les titres lus en sortent, pour être vérifiés.</figcaption>
+      </figure>
+    </section>
+
+    <section id="securite" aria-labelledby="t-securite">
+      <h2 id="t-securite">Sécurité et fiabilité</h2>
+<div class="tableau"><table>
+<thead><tr><th scope="col">Ce qui peut mal tourner</th><th scope="col">Ce que fait BiblioBot</th></tr></thead>
+<tbody>
+<tr><th scope="row">Les photos de chez soi partent sur Internet</th><td>Tout le traitement est local. Seuls les titres lus sont envoyés aux catalogues publics, et ce contrôle se désactive.</td></tr>
+<tr><th scope="row">La caméra exige HTTPS, le Wi-Fi local ne suffit pas</th><td>Accès par Tailscale, en HTTPS et sur le réseau privé seulement : aucun port à ouvrir dans le pare-feu.</td></tr>
+<tr><th scope="row">Une vidéo réduite par iOS remplit le catalogue de titres faux</th><td>Le serveur refuse tout envoi dont le petit côté fait moins de 700 px, avec un message clair dans l'app.</td></tr>
+<tr><th scope="row">Une ancienne version de l'app, restée en cache, envoie un format périmé</th><td>Elle est refusée, et chaque envoi est tracé : version, mode, résolution reçue.</td></tr>
+<tr><th scope="row">Un nouveau scan écrase une correction</th><td>Une fiche corrigée est verrouillée ; seule sa position continue de suivre le livre.</td></tr>
+<tr><th scope="row">Le modèle invente un livre</th><td>Une fiche vue sur une seule image, ou sans place physique entre deux tranches, est retirée.</td></tr>
+</tbody>
+</table></div>
+<div class="encadre"><p><strong>La vraie cause des cadres qui dérivaient.</strong> Sous une certaine taille, Ollama agrandit l'image et le modèle donne ses coordonnées dans l'image agrandie : les cadres tombaient 1,2 à 1,4 fois trop loin, sur le livre voisin. Les portions sont désormais envoyées à une taille multiple de 28 et d'au moins 802 816 pixels.</p></div>
+    </section>
+
+    <section id="mesures" aria-labelledby="t-mesures">
+      <h2 id="t-mesures">Mesures</h2>
+<div class="texte">
+<p>Étagère test de 21 livres, scannée au téléphone en 14 images, avant et après le passage à la lecture par modèle de vision et à l'assemblage des lectures.</p>
+</div>
+<ul class="mesures">
+<li>
+<p class="quoi">Fiches produites</p>
+<p class="avant-apres"><span class="avant">33</span><span class="apres">21</span></p>
+<p class="pourquoi">Pour 21 livres réels, tous retrouvés avec le bon titre.</p>
+</li>
+<li>
+<p class="quoi">Doublons</p>
+<p class="avant-apres"><span class="avant">8</span><span class="apres">0</span></p>
+<p class="pourquoi">Un livre lu sur plusieurs images ne compte plus qu'une fois.</p>
+</li>
+<li>
+<p class="quoi">Livres inventés</p>
+<p class="avant-apres"><span class="avant">4</span><span class="apres">0</span></p>
+<p class="pourquoi">Dont un « Harry Potter » lu sous la planche.</p>
+</li>
+<li>
+<p class="quoi">Tomes justes</p>
+<p class="avant-apres"><span class="avant">1 sur 5</span><span class="apres">5 sur 5</span></p>
+<p class="pourquoi">Relecture ciblée de la tranche, seule et en pleine résolution.</p>
+</li>
+</ul>
+<div class="encadre"><p><strong>Lecture honnête.</strong> Sur un texte synthétique, net et imprimé en gros, l'OCR lit mieux les chiffres que le modèle de vision. Sur de vraies tranches, c'est l'inverse, et de loin. Le réglage OCR reste disponible.</p></div>
+    </section>
+
+    <section id="limites" aria-labelledby="t-limites">
+      <h2 id="t-limites">Limites</h2>
+<div class="texte"><ul>
+<li>4 à 5 minutes pour une étagère de 21 livres ; compter environ 2 s par tranche.</li>
+<li>L'auteur d'un livre voisin est parfois recopié.</li>
+<li>Les réponses du modèle varient légèrement d'une exécution à l'autre.</li>
+<li>Les mesures les plus anciennes, faites avant la correction des coordonnées, restent à refaire.</li>
+</ul></div>
+    </section>
+
+    <nav class="suite-projets" aria-label="Autres études de cas">
+      <a href="../budgetbot/"><span>← Précédent</span><strong>BudgetBot</strong></a>
+      <a class="suivant" href="../evernight/"><span>Suivant →</span><strong>Evernight</strong></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <p>© 2026 Ewen Parel · site statique, sans traceur ni ressource externe</p>
+    <ul>
+      <li><a href="mailto:ewen.parel@laposte.net">E-mail</a></li>
+      <li><a href="https://www.linkedin.com/in/ewen-parel" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/Breizhimic" rel="noopener">GitHub</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

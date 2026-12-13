@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Sécurité · Ewen Parel</title>
+<meta name="description" content="La démarche sécurité d'Ewen Parel, projet par projet : ce qui sort de chaque machine, qui peut agir, les garde-fous et leurs limites, avec des extraits de code.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121412" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<header class="bandeau">
+  <div class="conteneur">
+    <a class="signature" href="../"><span class="monogramme" aria-hidden="true">EP</span>Ewen Parel</a>
+    <nav class="onglets" aria-label="Pages">
+      <ul>
+        <li><a href="../">Accueil</a></li>
+        <li><a href="../projets/">Projets <span class="compteur">16</span></a></li>
+        <li><a href="../securite/" aria-current="page">Sécurité</a></li>
+        <li><a href="../parcours/">Parcours</a></li>
+      </ul>
+    </nav>
+    <div class="actions">
+      <button class="bouton-theme" type="button" data-bouton-theme hidden>Thème : automatique</button>
+      <a class="bouton bouton-plein bouton-petit" href="mailto:ewen.parel@laposte.net">Me contacter</a>
+    </div>
+  </div>
+</header>
+
+<main id="contenu" class="conteneur">
+
+<header class="entete-page">
+  <p class="sur-titre apparait">Sécurité</p>
+  <h1 class="apparait apparait-2">La sécurité, décidée projet par projet</h1>
+  <p class="chapeau apparait apparait-3">Pour chaque projet, je me pose les mêmes questions : <strong>qu'est-ce qui sort de la machine, qui peut agir, et que se passe-t-il si une entrée ment ?</strong> Voici mes réponses, et leurs limites.</p>
+</header>
+
+<section aria-labelledby="titre-principes">
+  <div class="entete-section"><div><p class="sur-titre">Principes</p><h2 id="titre-principes">Quatre règles qui reviennent</h2></div></div>
+  <ul class="grille-principes">
+  <li>
+    <h3>Les données restent sur la machine</h3>
+    <p>Voix, relevés bancaires, photos d'étagères : traités en local. Ce qui part sur le réseau est limité et annoncé.</p>
+    <p class="voir">Voir : <a href="../projets/budgetbot/">BudgetBot</a>, <a href="../projets/bibliobot/">BiblioBot</a></p>
+  </li>
+  <li>
+    <h3>Une confirmation avant d'agir</h3>
+    <p>Nova demande avant d'écrire un fichier, d'envoyer un message ou d'éteindre le PC. Les bots de trading démarrent en simulation.</p>
+    <p class="voir">Voir : <a href="../projets/nova/">Nova</a>, <a href="../projets/trading/">Trading</a></p>
+  </li>
+  <li>
+    <h3>Le moins d'exposition possible</h3>
+    <p>Serveurs liés à 127.0.0.1, accès mobile par Tailscale avec identité, secrets lus dans l'environnement. Dans WorldChat, c'est la base qui refuse ce qui n'est pas autorisé.</p>
+    <p class="voir">Voir : <a href="../projets/worldchat/">WorldChat</a>, <a href="../projets/budgetbot/">BudgetBot</a></p>
+  </li>
+  <li>
+    <h3>Des mesures, même défavorables</h3>
+    <p>Frais compris, comparaison à une référence, défauts de méthode documentés. Une mesure qui me donne tort reste publiée.</p>
+    <p class="voir">Voir : <a href="../projets/trading/">Trading</a>, <a href="../projets/evernight/">Evernight</a></p>
+  </li>
+  </ul>
+</section>
+
+<section class="section" aria-labelledby="titre-matrice">
+  <div class="entete-section"><div><p class="sur-titre">Vue d'ensemble</p><h2 id="titre-matrice">Ce qui sort, qui agit, ce qui protège</h2></div></div>
+  <div class="tableau"><table class="matrice">
+<thead><tr><th scope="col">Projet</th><th scope="col">Ce qui sort de la machine</th><th scope="col">Qui peut agir</th><th scope="col">Garde-fou principal</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="../projets/nova/">Nova</a></th><td>Texte des demandes et captures à décrire, vers Groq</td><td>L'utilisateur, à la voix</td><td>Confirmation vocale, périmètre de fichiers</td></tr>
+<tr><th scope="row"><a href="../projets/worldchat/">WorldChat</a></th><td>Messages d'origine, stockés chez Supabase</td><td>Membres du salon, vérifiés par la base</td><td>Règles par ligne, fonctions SQL vérifiées</td></tr>
+<tr><th scope="row"><a href="../projets/budgetbot/">BudgetBot</a></th><td>Rien</td><td>Navigateur du PC ; téléphone identifié par Tailscale</td><td>Serveur limité à 127.0.0.1</td></tr>
+<tr><th scope="row"><a href="../projets/bibliobot/">BiblioBot</a></th><td>Titres lus, vers des catalogues publics (désactivable)</td><td>Le téléphone, par Tailscale</td><td>Refus des envois douteux</td></tr>
+<tr><th scope="row"><a href="https://github.com/Breizhimic/stationmeteo" rel="noopener">Station météo</a></th><td>Une demande de prévisions à Open-Meteo</td><td>Réglages : seulement depuis l'écran</td><td>Réseau local en lecture seule</td></tr>
+<tr><th scope="row"><a href="../projets/trading/">Trading</a></th><td>Ordres vers le courtier</td><td>Le bot, en simulation par défaut</td><td>Verrou contre le compte réel, clés hors du code</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section class="section" aria-labelledby="titre-decisions">
+  <div class="entete-section"><div><p class="sur-titre">Dans le code</p><h2 id="titre-decisions">Quatre décisions, avec leur code</h2>
+  <p>Des extraits tels qu'ils sont dans les dépôts publics.</p></div></div>
+<div class="decision">
+  <div>
+    <p class="sur-titre">WorldChat</p>
+    <h3>La base décide, pas l'interface</h3>
+    <p>Chaque lecture passe par une règle qui vérifie l'appartenance au salon. Ensuite, tous les droits d'écriture sont retirés : créer, inviter, rejoindre et envoyer passent par des fonctions qui vérifient l'appelant. Les jetons d'invitation ne sont lisibles par aucun client.</p>
+  </div>
+  <figure class="code"><figcaption><code>supabase/migrations/…_worldchat_messaging.sql</code>, extrait</figcaption><pre><code class="langage-sql">create policy members_read_rooms on public.rooms
+  for select to authenticated using (private.is_room_member(id));
+create policy members_read_members on public.room_members
+  for select to authenticated using (private.is_room_member(room_id));
+create policy members_read_messages on public.messages
+  for select to authenticated using (private.is_room_member(room_id));
+
+-- All writes go through checked functions. Invitation tokens are never selectable.
+revoke all on public.rooms, public.room_members, public.room_invites, public.messages from anon, authenticated;
+grant select on public.rooms, public.room_members, public.messages to authenticated;</code></pre></figure>
+</div>
+<div class="decision">
+  <div>
+    <p class="sur-titre">BudgetBot</p>
+    <h3>Refuser un formulaire venu d'ailleurs</h3>
+    <p>Sans compte ni cookie, une page piégée ouverte dans le même navigateur pourrait envoyer un formulaire au serveur local. L'en-tête <code>Sec-Fetch-Site</code> est posé par le navigateur lui-même : la page ne peut pas le falsifier. S'il est absent (ligne de commande, très vieux navigateur), l'envoi est accepté.</p>
+  </div>
+  <figure class="code"><figcaption><code>budgetbot/web.py</code>, extrait</figcaption><pre><code class="langage-python">@app.before_request
+def _refuser_envoi_externe():
+    if request.method in (&quot;GET&quot;, &quot;HEAD&quot;, &quot;OPTIONS&quot;):
+        return None
+    provenance = request.headers.get(&quot;Sec-Fetch-Site&quot;, &quot;&quot;)
+    if provenance and provenance not in (&quot;same-origin&quot;, &quot;none&quot;):
+        return Response(&quot;Envoi refusé : il ne vient pas d&#x27;une page de BudgetBot.&quot;,
+                        status=403, mimetype=&quot;text/plain&quot;)
+    return None</code></pre></figure>
+</div>
+<div class="decision">
+  <div>
+    <p class="sur-titre">Nova</p>
+    <h3>Un périmètre que « .. » ne traverse pas</h3>
+    <p>Avant toute lecture ou écriture, le chemin est résolu, liens symboliques et <code>..</code> compris, puis comparé aux dossiers autorisés. Un chemin sur un autre lecteur est refusé lui aussi.</p>
+  </div>
+  <figure class="code"><figcaption><code>core/tools/files_tool.py</code>, extrait</figcaption><pre><code class="langage-python">def _is_within(path, allowed_dirs):
+    &quot;&quot;&quot;True si path est a l&#x27;interieur d&#x27;un des dossiers autorises.&quot;&quot;&quot;
+    try:
+        real = os.path.realpath(path)
+    except Exception:
+        return False
+    for base in allowed_dirs:
+        try:
+            # commonpath leve une exception si lecteurs differents
+            if os.path.commonpath([real, base]) == base:
+                return True
+        except ValueError:
+            continue
+    return False</code></pre></figure>
+</div>
+<div class="decision">
+  <div>
+    <p class="sur-titre">Ce site</p>
+    <h3>Rien d'externe, et c'est vérifiable</h3>
+    <p>Ce portfolio applique les mêmes règles : site statique, aucune ressource externe, aucun traceur, aucun cookie. Sa politique de sécurité du contenu interdit tout script, style ou image qui ne vient pas du site lui-même. Pour le vérifier, ouvrez les outils de développement, onglet Réseau, et rechargez la page.</p>
+  </div>
+  <figure class="code"><figcaption>En-tête de chaque page</figcaption><pre><code class="langage-html">&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; img-src &#x27;self&#x27;; style-src &#x27;self&#x27;; script-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;</code></pre></figure>
+</div>
+</section>
+
+<section class="section" aria-labelledby="titre-limites">
+  <div class="entete-section"><div><p class="sur-titre">Honnêteté</p><h2 id="titre-limites">Ce que je ne protège pas encore</h2></div></div>
+  <div class="texte"><ul>
+<li>WorldChat n'a pas de chiffrement de bout en bout : l'opérateur du serveur peut lire les messages d'origine.</li>
+<li>Nova envoie le texte des demandes à Groq ; le repli local existe, mais il est plus lent.</li>
+<li>Dans BudgetBot, l'administrateur du PC peut ouvrir tous les profils.</li>
+<li>Aucun de ces projets n'a été audité par quelqu'un d'autre que moi. C'est précisément ce que je veux apprendre à faire en stage.</li>
+</ul></div>
+</section>
+
+<aside class="appel" aria-labelledby="titre-appel">
+  <div>
+    <h2 id="titre-appel">Un stage en cybersécurité à proposer ?</h2>
+    <p>Trois mois à partir de juin 2027, puis une alternance dès septembre 2027.</p>
+  </div>
+  <a class="bouton" href="mailto:ewen.parel@laposte.net">ewen.parel@laposte.net</a>
+</aside>
+
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <p>© 2026 Ewen Parel · site statique, sans traceur ni ressource externe</p>
+    <ul>
+      <li><a href="mailto:ewen.parel@laposte.net">E-mail</a></li>
+      <li><a href="https://www.linkedin.com/in/ewen-parel" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/Breizhimic" rel="noopener">GitHub</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

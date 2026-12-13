@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>BudgetBot, budget hors ligne · Ewen Parel</title>
+<meta name="description" content="Étude de cas : BudgetBot, budget à partir des relevés bancaires, sans aucun appel réseau. Serveur sur 127.0.0.1, accès mobile par Tailscale avec identité exigée.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121412" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<script src="../../theme.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<header class="bandeau">
+  <div class="conteneur">
+    <a class="signature" href="../../"><span class="monogramme" aria-hidden="true">EP</span>Ewen Parel</a>
+    <nav class="onglets" aria-label="Pages">
+      <ul>
+        <li><a href="../../">Accueil</a></li>
+        <li><a href="../../projets/" aria-current="page">Projets <span class="compteur">16</span></a></li>
+        <li><a href="../../securite/">Sécurité</a></li>
+        <li><a href="../../parcours/">Parcours</a></li>
+      </ul>
+    </nav>
+    <div class="actions">
+      <button class="bouton-theme" type="button" data-bouton-theme hidden>Thème : automatique</button>
+      <a class="bouton bouton-plein bouton-petit" href="mailto:ewen.parel@laposte.net">Me contacter</a>
+    </div>
+  </div>
+</header>
+
+<main id="contenu" class="conteneur">
+
+<nav class="fil-ariane" aria-label="Fil d'Ariane">
+  <ol>
+    <li><a href="../">Projets</a></li>
+    <li aria-current="page">BudgetBot</li>
+  </ol>
+</nav>
+
+<header class="entete-etude">
+  <p class="sur-titre apparait">Étude de cas · finances personnelles, en local</p>
+  <h1 class="apparait apparait-2">BudgetBot</h1>
+  <p class="chapeau apparait apparait-3">Catégoriser ses dépenses <strong>sans confier ses relevés bancaires à une application tierce</strong>.</p>
+  <dl class="fiche apparait apparait-4">
+    <div><dt>Langage</dt><dd>Python</dd></div>
+    <div><dt>Serveur</dt><dd>Flask, SQLite</dd></div>
+    <div><dt>Apprentissage</dt><dd>règles, scikit-learn</dd></div>
+    <div><dd><a class="bouton bouton-petit" href="https://github.com/Breizhimic/budgetbot" rel="noopener">Code source <span class="fleche" aria-hidden="true">→</span></a></dd></div>
+  </dl>
+</header>
+
+<figure class="capture">
+  <img src="../../img/budgetbot-1200.webp" srcset="../../img/budgetbot-640.webp 640w, ../../img/budgetbot-1200.webp 1200w" sizes="(min-width: 72rem) 69rem, 100vw" width="1200" height="750" alt="Tableau de bord de BudgetBot : revenus, dépenses, alertes de dépassement et budget par catégorie.">
+  <figcaption>Tableau de bord, données de démonstration</figcaption>
+</figure>
+
+<div class="etude">
+  <nav class="sommaire" aria-label="Sommaire">
+    <p>Sommaire</p>
+    <ol>
+      <li><a href="#probleme">Le problème</a></li>
+      <li><a href="#fonctions">Ce que fait BudgetBot</a></li>
+      <li><a href="#architecture">Exposition réseau</a></li>
+      <li><a href="#securite">Choix de sécurité</a></li>
+      <li><a href="#fiabilite">Fiabilité</a></li>
+      <li><a href="#limites">Limites</a></li>
+    </ol>
+  </nav>
+
+  <div>
+    <section id="probleme" aria-labelledby="t-probleme">
+      <h2 id="t-probleme">Le problème</h2>
+<div class="texte">
+<p>Les applications de budget demandent un accès au compte bancaire ou l'envoi des relevés : l'historique complet des dépenses part chez un tiers. Et les exports CSV des banques ne se ressemblent pas : encodage, séparateur, colonnes Débit et Crédit séparées, formats de date.</p>
+<p>L'objectif : un outil qui comprend <strong>n'importe quel relevé</strong>, apprend de mes corrections, et <strong>ne fait aucun appel réseau</strong>.</p>
+</div>
+    </section>
+
+    <section id="fonctions" aria-labelledby="t-fonctions">
+      <h2 id="t-fonctions">Ce que fait BudgetBot</h2>
+<ul class="fonctions">
+<li><strong>Import sans réglage</strong>encodage, séparateur, en-tête, rôle des colonnes, dates et décimales détectés seuls</li>
+<li><strong>Catégorisation en cascade</strong>règle apprise, règle de configuration, puis classifieur ; chaque proposition affiche sa source</li>
+<li><strong>Apprentissage</strong>une correction devient une règle sur la signature du commerçant</li>
+<li><strong>Bilan</strong>budgets, projection de fin de mois, comparaison de périodes, rapport HTML autonome</li>
+<li><strong>Profils</strong>plusieurs personnes sur la même machine, chacune avec sa base et son modèle</li>
+<li><strong>Accès mobile</strong>depuis le téléphone, uniquement à travers Tailscale</li>
+</ul>
+<figure class="capture">
+  <img src="../../img/budgetbot-validation-1200.webp" srcset="../../img/budgetbot-validation-640.webp 640w, ../../img/budgetbot-validation-1200.webp 1200w" sizes="(min-width: 72rem) 69rem, 100vw" width="1200" height="750" loading="lazy" decoding="async" alt="Page de validation de BudgetBot : chaque opération affiche la catégorie proposée et sa source, avec des cases pour compter, supprimer ou valider la sélection.">
+  <figcaption>Validation : chaque proposition montre sa source avant d'être retenue. Données de démonstration.</figcaption>
+</figure>
+<div class="encadre"><p><strong>La signature d'un commerçant.</strong> Préfixes bancaires, dates, numéros de carte et références sont retirés : « CB CARREFOUR MARKET 12/03 CARTE 4979 » et « PAIEMENT CB CARREFOUR MARKET 28/04 » deviennent tous deux « CARREFOUR MARKET ». Une seule correction suffit pour tous les relevés suivants.</p></div>
+    </section>
+
+    <section id="architecture" aria-labelledby="t-architecture">
+      <h2 id="t-architecture">Exposition réseau</h2>
+<div class="texte">
+<p>BudgetBot n'écoute que sur 127.0.0.1. Le téléphone passe par Tailscale, et son port est réservé : chaque requête doit y porter l'identité Tailscale d'un utilisateur, posée par Tailscale lui-même, qui supprime toute copie envoyée par le client.</p>
+</div>
+<figure class="schema">
+        <div class="defile">
+          <svg viewBox="0 0 660 300" role="img" aria-labelledby="schema-bb-titre schema-bb-desc">
+            <title id="schema-bb-titre">Accès à BudgetBot</title>
+            <desc id="schema-bb-desc">Le téléphone passe par Tailscale, chiffré ; tailscale serve publie un port réservé, en HTTPS et sur le réseau privé seulement, en y ajoutant l'identité de l'utilisateur. Ce port exige cette identité. Le navigateur du PC utilise un autre port. Les deux ports n'écoutent que sur 127.0.0.1.</desc>
+            <defs>
+              <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="s-pointe" d="M0 0 L10 5 L0 10 z"/></marker>
+              <marker id="fl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="s-pointe-accent" d="M0 0 L10 5 L0 10 z"/></marker>
+            </defs>
+            <rect class="s-boite" x="20" y="20" width="180" height="80" rx="8"/><text class="s-titre" x="110" y="51" text-anchor="middle">Téléphone</text><text class="s-ligne" x="110" y="72" text-anchor="middle">via Tailscale</text><text class="s-ligne" x="110" y="88" text-anchor="middle">connexion chiffrée</text>
+            <rect class="s-garde" x="240" y="20" width="180" height="80" rx="8"/><text class="s-titre" x="330" y="51" text-anchor="middle">tailscale serve</text><text class="s-ligne" x="330" y="72" text-anchor="middle">HTTPS, réseau privé</text><text class="s-ligne" x="330" y="88" text-anchor="middle">ajoute l'identité</text>
+            <rect class="s-garde" x="460" y="20" width="180" height="80" rx="8"/><text class="s-titre" x="550" y="51" text-anchor="middle">Port 8766</text><text class="s-ligne" x="550" y="72" text-anchor="middle">127.0.0.1</text><text class="s-ligne" x="550" y="88" text-anchor="middle">identité exigée</text>
+            <rect class="s-boite" x="20" y="170" width="180" height="80" rx="8"/><text class="s-titre" x="110" y="201" text-anchor="middle">Navigateur du PC</text><text class="s-ligne" x="110" y="222" text-anchor="middle">poste local</text><text class="s-ligne" x="110" y="238" text-anchor="middle">sans contrôle</text>
+            <rect class="s-garde" x="240" y="170" width="180" height="80" rx="8"/><text class="s-titre" x="330" y="201" text-anchor="middle">Port 8765</text><text class="s-ligne" x="330" y="222" text-anchor="middle">127.0.0.1</text><text class="s-ligne" x="330" y="238" text-anchor="middle">poste local seulement</text>
+            <rect class="s-boite" x="460" y="170" width="180" height="80" rx="8"/><text class="s-titre" x="550" y="201" text-anchor="middle">BudgetBot</text><text class="s-ligne" x="550" y="222" text-anchor="middle">Flask et SQLite</text><text class="s-ligne" x="550" y="238" text-anchor="middle">aucun appel sortant</text>
+            <path class="s-trait" d="M200 60 H238" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M420 60 H458" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M550 100 V168" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M200 210 H238" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M420 210 H458" marker-end="url(#fl)"/>
+            <rect class="s-garde" x="20" y="270" width="16" height="16" rx="3"/><text class="s-ligne" x="46" y="283">garde-fou</text>
+            <text class="s-etiquette" x="640" y="283" text-anchor="end">rien n'écoute sur le réseau local ni sur Internet</text>
+          </svg>
+        </div>
+        <figcaption>Deux entrées, toutes deux sur la boucle locale. Le téléphone n'entre que par le port qui exige une identité.</figcaption>
+      </figure>
+    </section>
+
+    <section id="securite" aria-labelledby="t-securite">
+      <h2 id="t-securite">Choix de sécurité</h2>
+<div class="tableau"><table>
+<thead><tr><th scope="col">Ce qui peut mal tourner</th><th scope="col">Ce que fait BudgetBot</th></tr></thead>
+<tbody>
+<tr><th scope="row">Une mauvaise configuration expose le serveur</th><td><code>web.host</code> doit valoir <code>127.0.0.1</code> : toute autre valeur fait échouer le démarrage, avec un message explicite.</td></tr>
+<tr><th scope="row">Un appareil du réseau privé consulte les chiffres</th><td>Le port mobile exige l'identité d'un utilisateur Tailscale. Un appareil taggé n'en a pas et il est refusé ; une liste d'utilisateurs autorisés peut restreindre davantage.</td></tr>
+<tr><th scope="row">Une page piégée envoie un formulaire à BudgetBot</th><td>Tout envoi qui ne vient pas d'une page de BudgetBot est refusé, d'après l'en-tête <code>Sec-Fetch-Site</code>, posé par le navigateur et que la page ne peut pas falsifier.</td></tr>
+<tr><th scope="row">Le téléphone garde des chiffres en cache</th><td>Le service worker ne garde que la présentation ; les pages sont servies en <code>Cache-Control: no-store</code>.</td></tr>
+<tr><th scope="row">Un rapport partagé révèle des noms</th><td>Le rapport anonymisé remplace chaque libellé par « Libellé masqué A, B… », sans rien garder du texte d'origine.</td></tr>
+<tr><th scope="row">Les relevés finissent sur GitHub</th><td>La base, les relevés, les rapports, les modèles et les profils sont exclus du dépôt.</td></tr>
+</tbody>
+</table></div>
+<div class="encadre"><p><strong>Une limite assumée.</strong> Les profils sont étanches entre eux, pas vis-à-vis de l'administrateur de la machine : depuis le navigateur du PC, on peut tout ouvrir. La notice remise aux autres utilisateurs le dit clairement.</p></div>
+    </section>
+
+    <section id="fiabilite" aria-labelledby="t-fiabilite">
+      <h2 id="t-fiabilite">Fiabilité</h2>
+<ul class="mesures">
+<li>
+<p class="quoi">Vérifications de bout en bout</p>
+<p class="avant-apres"><span class="apres">500+</span></p>
+<p class="pourquoi">Sur une base jetable : formats bancaires, apprentissage, projection, profils, accès mobile, sauvegarde.</p>
+</li>
+<li>
+<p class="quoi">Appels réseau vers l'extérieur</p>
+<p class="avant-apres"><span class="apres">0</span></p>
+<p class="pourquoi">Aucun client HTTP tiers ; graphiques et rapports sont produits en local.</p>
+</li>
+<li>
+<p class="quoi">Familles de formats bancaires testées</p>
+<p class="avant-apres"><span class="apres">3</span></p>
+<p class="pourquoi">Banques classiques, Boursobank et néobanques (Revolut, N26, Wise).</p>
+</li>
+</ul>
+<div class="encadre"><p><strong>Demander plutôt que deviner.</strong> Si deux colonnes numériques restent indiscernables, l'import s'arrête et demande laquelle choisir, plutôt que de produire des chiffres faux en silence. De même, la projection de fin de mois compte les charges fixes une seule fois : sans cela, un loyer prélevé le 5 serait compté trois fois au 10.</p></div>
+    </section>
+
+    <section id="limites" aria-labelledby="t-limites">
+      <h2 id="t-limites">Limites</h2>
+<div class="texte"><ul>
+<li>Les relevés PDF ne sont pas gérés : il faut l'export CSV de la banque.</li>
+<li>L'administrateur du PC peut ouvrir tous les profils.</li>
+<li>Le classifieur attend un historique validé : 40 opérations et 3 catégories par défaut.</li>
+<li>Le paquet pour macOS reste à essayer sur une vraie machine.</li>
+</ul></div>
+    </section>
+
+    <nav class="suite-projets" aria-label="Autres études de cas">
+      <a href="../worldchat/"><span>← Précédent</span><strong>WorldChat</strong></a>
+      <a class="suivant" href="../bibliobot/"><span>Suivant →</span><strong>BiblioBot</strong></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <p>© 2026 Ewen Parel · site statique, sans traceur ni ressource externe</p>
+    <ul>
+      <li><a href="mailto:ewen.parel@laposte.net">E-mail</a></li>
+      <li><a href="https://www.linkedin.com/in/ewen-parel" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/Breizhimic" rel="noopener">GitHub</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

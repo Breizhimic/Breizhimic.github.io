@@ -2,11 +2,14 @@
 
 Site personnel d'Ewen Parel, publié sur GitHub Pages : https://breizhimic.github.io/
 
-HTML, CSS et un petit script pour le choix du thème. Aucune dépendance, aucune
-ressource externe, aucun traceur. Les images sont des captures des projets,
-converties en WebP.
+Pages : l'accueil, `projets/` (avec une étude de cas par projet principal),
+`securite/` et `parcours/`.
 
-Pour le voir en local, ouvrir `index.html` dans un navigateur, ou :
+HTML, CSS et deux petits scripts : le choix du thème et les filtres de la page
+Projets. Aucune dépendance, aucune ressource externe, aucun traceur. Les images
+sont des captures des projets, converties en WebP.
+
+Pour le voir en local, les liens entre pages demandent un petit serveur :
 
 ```powershell
 py -m http.server 8000

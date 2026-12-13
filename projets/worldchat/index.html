@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>WorldChat, messagerie traduite · Ewen Parel</title>
+<meta name="description" content="Étude de cas : WorldChat, messagerie traduite sur l'appareil du destinataire. Règles par ligne, fonctions SQL vérifiées, jetons d'invitation hors d'atteinte.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121412" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<script src="../../theme.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<header class="bandeau">
+  <div class="conteneur">
+    <a class="signature" href="../../"><span class="monogramme" aria-hidden="true">EP</span>Ewen Parel</a>
+    <nav class="onglets" aria-label="Pages">
+      <ul>
+        <li><a href="../../">Accueil</a></li>
+        <li><a href="../../projets/" aria-current="page">Projets <span class="compteur">16</span></a></li>
+        <li><a href="../../securite/">Sécurité</a></li>
+        <li><a href="../../parcours/">Parcours</a></li>
+      </ul>
+    </nav>
+    <div class="actions">
+      <button class="bouton-theme" type="button" data-bouton-theme hidden>Thème : automatique</button>
+      <a class="bouton bouton-plein bouton-petit" href="mailto:ewen.parel@laposte.net">Me contacter</a>
+    </div>
+  </div>
+</header>
+
+<main id="contenu" class="conteneur">
+
+<nav class="fil-ariane" aria-label="Fil d'Ariane">
+  <ol>
+    <li><a href="../">Projets</a></li>
+    <li aria-current="page">WorldChat</li>
+  </ol>
+</nav>
+
+<header class="entete-etude">
+  <p class="sur-titre apparait">Étude de cas · messagerie web</p>
+  <h1 class="apparait apparait-2">WorldChat</h1>
+  <p class="chapeau apparait apparait-3">Discuter entre langues différentes, <strong>sans confier ses messages à un service de traduction</strong>.</p>
+  <dl class="fiche apparait apparait-4">
+    <div><dt>Langage</dt><dd>TypeScript</dd></div>
+    <div><dt>Interface</dt><dd>React, application installable</dd></div>
+    <div><dt>Données</dt><dd>Supabase, PostgreSQL</dd></div>
+    <div><dd><a class="bouton bouton-petit" href="https://github.com/Breizhimic/WorldChat" rel="noopener">Code source <span class="fleche" aria-hidden="true">→</span></a></dd></div>
+  </dl>
+</header>
+
+<figure class="capture">
+  <img src="../../img/worldchat-1200.webp" srcset="../../img/worldchat-640.webp 640w, ../../img/worldchat-1200.webp 1200w" sizes="(min-width: 72rem) 69rem, 100vw" width="1200" height="750" alt="WorldChat : liste des salons à gauche, conversation à droite où les messages écrits en anglais par Ben s'affichent traduits en français.">
+  <figcaption>Interface réelle, servie en local avec un échange d'exemple et des traductions simulées</figcaption>
+</figure>
+
+<div class="etude">
+  <nav class="sommaire" aria-label="Sommaire">
+    <p>Sommaire</p>
+    <ol>
+      <li><a href="#probleme">Le problème</a></li>
+      <li><a href="#fonctions">Ce que fait WorldChat</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#securite">Choix de sécurité</a></li>
+      <li><a href="#verifications">Vérifications</a></li>
+      <li><a href="#limites">Limites</a></li>
+    </ol>
+  </nav>
+
+  <div>
+    <section id="probleme" aria-labelledby="t-probleme">
+      <h2 id="t-probleme">Le problème</h2>
+<div class="texte">
+<p>Les messageries qui traduisent envoient le texte à un service tiers : chaque message passe par un acteur de plus. Une messagerie de groupe pose aussi une autre question : qui a le droit de lire quel salon, et qui le vérifie ?</p>
+<p>Je voulais que la traduction se fasse <strong>sur l'appareil qui lit</strong>, et que les droits soient vérifiés <strong>par la base elle-même</strong>, pas par l'interface.</p>
+</div>
+    </section>
+
+    <section id="fonctions" aria-labelledby="t-fonctions">
+      <h2 id="t-fonctions">Ce que fait WorldChat</h2>
+<ul class="fonctions">
+<li><strong>Salons sur invitation</strong>lien valable 7 jours, généré par le seul créateur ; un nouveau lien invalide le précédent</li>
+<li><strong>Sans compte</strong>pseudo et session anonyme : ni e-mail, ni téléphone, ni mot de passe</li>
+<li><strong>Temps réel</strong>réception instantanée, historique paginé, rattrapage après reconnexion</li>
+<li><strong>Traduction locale</strong>français ↔ anglais dans le navigateur ; l'original reste accessible</li>
+<li><strong>Envoi fiable</strong>l'envoi n'attend jamais la traduction ; « Envoyé » veut dire stocké par le serveur</li>
+<li><strong>Installable</strong>application web sur iPhone et Android</li>
+</ul>
+    </section>
+
+    <section id="architecture" aria-labelledby="t-architecture">
+      <h2 id="t-architecture">Architecture</h2>
+<div class="texte">
+<p>Le navigateur ne détient que la clé publique de Supabase : il peut demander, mais il ne peut rien imposer. Les écritures passent par des fonctions SQL, les lectures par des règles par ligne, et la traduction se fait après réception, dans un Web Worker.</p>
+</div>
+<figure class="schema">
+        <div class="defile">
+          <svg viewBox="0 0 660 420" role="img" aria-labelledby="schema-wc-titre schema-wc-desc">
+            <title id="schema-wc-titre">Chemin d'un message dans WorldChat</title>
+            <desc id="schema-wc-desc">L'expéditeur, qui n'a que la clé publique, appelle des fonctions SQL qui vérifient son identité avant d'écrire dans les tables, protégées par des règles par ligne. Le service temps réel transmet le message d'origine au destinataire, dont le navigateur le traduit sur place.</desc>
+            <defs>
+              <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="s-pointe" d="M0 0 L10 5 L0 10 z"/></marker>
+              <marker id="fl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="s-pointe-accent" d="M0 0 L10 5 L0 10 z"/></marker>
+            </defs>
+            <rect class="s-zone" x="228" y="12" width="424" height="262" rx="12"/>
+            <text class="s-zone-titre" x="244" y="31">Supabase, côté serveur</text>
+            <rect class="s-boite" x="20" y="40" width="180" height="80" rx="8"/><text class="s-titre" x="110" y="71" text-anchor="middle">Expéditeur</text><text class="s-ligne" x="110" y="92" text-anchor="middle">navigateur</text><text class="s-ligne" x="110" y="108" text-anchor="middle">clé publique seulement</text>
+            <rect class="s-garde" x="240" y="40" width="180" height="80" rx="8"/><text class="s-titre" x="330" y="71" text-anchor="middle">Fonctions SQL</text><text class="s-ligne" x="330" y="92" text-anchor="middle">vérifient l'appelant</text><text class="s-ligne" x="330" y="108" text-anchor="middle">seule voie d'écriture</text>
+            <rect class="s-garde" x="460" y="40" width="180" height="80" rx="8"/><text class="s-titre" x="550" y="71" text-anchor="middle">Tables</text><text class="s-ligne" x="550" y="92" text-anchor="middle">règles par ligne (RLS)</text><text class="s-ligne" x="550" y="108" text-anchor="middle">lecture : ses salons</text>
+            <rect class="s-boite" x="460" y="190" width="180" height="80" rx="8"/><text class="s-titre" x="550" y="221" text-anchor="middle">Temps réel</text><text class="s-ligne" x="550" y="242" text-anchor="middle">Supabase Realtime</text><text class="s-ligne" x="550" y="258" text-anchor="middle">message d'origine</text>
+            <rect class="s-boite" x="20" y="190" width="180" height="80" rx="8"/><text class="s-titre" x="110" y="221" text-anchor="middle">Destinataire</text><text class="s-ligne" x="110" y="242" text-anchor="middle">navigateur</text><text class="s-ligne" x="110" y="258" text-anchor="middle">reçoit l'original</text>
+            <rect class="s-garde" x="20" y="340" width="180" height="80" rx="8"/><text class="s-titre" x="110" y="371" text-anchor="middle">Traduction</text><text class="s-ligne" x="110" y="392" text-anchor="middle">OPUS-MT, Web Worker</text><text class="s-ligne" x="110" y="408" text-anchor="middle">ne quitte pas l'appareil</text>
+            <path class="s-trait" d="M200 80 H238" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M420 80 H458" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M550 120 V188" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M460 230 H202" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M110 270 V338" marker-end="url(#fl)"/>
+            <rect class="s-garde" x="260" y="372" width="16" height="16" rx="3"/><text class="s-ligne" x="286" y="385">garde-fou</text>
+          </svg>
+        </div>
+        <figcaption>Les deux navigateurs ne détiennent que la clé publique : c'est la base qui décide.</figcaption>
+      </figure>
+    </section>
+
+    <section id="securite" aria-labelledby="t-securite">
+      <h2 id="t-securite">Choix de sécurité</h2>
+<div class="tableau"><table>
+<thead><tr><th scope="col">Ce qui peut mal tourner</th><th scope="col">Ce que fait WorldChat</th></tr></thead>
+<tbody>
+<tr><th scope="row">Un utilisateur lit un salon qui n'est pas le sien</th><td>Des règles par ligne (RLS) sur toutes les tables : on ne lit que les salons dont on est membre.</td></tr>
+<tr><th scope="row">Un client écrit directement dans les tables</th><td>Aucun droit d'écriture direct. Créer un salon, inviter, rejoindre et envoyer passent par des fonctions SQL qui vérifient l'appelant (<code>security definer</code>, <code>search_path</code> vide).</td></tr>
+<tr><th scope="row">Un lien d'invitation fuit dans les journaux du serveur web</th><td>Le jeton voyage dans le fragment <code>#invite=</code>, que le navigateur n'envoie jamais au serveur ; aucun client ne peut relire les jetons en base.</td></tr>
+<tr><th scope="row">Une clé secrète part par erreur dans le site</th><td>Le build et l'application refusent toute clé qui n'est pas une clé publique <code>sb_publishable_</code>.</td></tr>
+<tr><th scope="row">Un nouvel essai d'envoi crée un doublon</th><td>L'identifiant vient du client : un nouvel essai ne double rien, et un identifiant réutilisé pour un autre texte est refusé.</td></tr>
+<tr><th scope="row">Le texte part vers un service de traduction</th><td>Le modèle de traduction tourne dans le navigateur ; la traduction n'est jamais envoyée au serveur.</td></tr>
+</tbody>
+</table></div>
+<div class="encadre"><p><strong>Ce que ce modèle ne protège pas.</strong> Il n'y a pas de chiffrement de bout en bout : les originaux sont stockés dans Supabase et lisibles par l'opérateur du serveur. La traduction locale n'y change rien, et le README le dit en toutes lettres.</p></div>
+    </section>
+
+    <section id="verifications" aria-labelledby="t-verifications">
+      <h2 id="t-verifications">Vérifications</h2>
+<ul class="fonctions">
+<li><strong>Base de données</strong>tests sur un PostgreSQL embarqué (PGlite) : isolation des salons, droits, invitations, idempotence des envois</li>
+<li><strong>Composants</strong>Vitest : seuls les messages reçus sont traduits, et l'original est gardé pendant la traduction</li>
+<li><strong>Navigateur</strong>Playwright sur Chromium et WebKit, sans jamais contacter le vrai projet Supabase</li>
+<li><strong>Déploiement</strong>GitHub Actions ne publie le site qu'après le passage des tests</li>
+</ul>
+    </section>
+
+    <section id="limites" aria-labelledby="t-limites">
+      <h2 id="t-limites">Limites</h2>
+<div class="texte"><ul>
+<li>Pas de chiffrement de bout en bout.</li>
+<li>Français et anglais seulement ; la langue est déclarée par l'expéditeur.</li>
+<li>Pas de notifications, pièces jointes, modération ni récupération de compte : perdre la session du navigateur fait perdre l'accès aux salons.</li>
+<li>La première traduction télécharge plus de 100 Mo par sens.</li>
+<li>Vitesse et qualité encore à mesurer sur de vrais téléphones : WebKit automatisé n'est pas un vrai iPhone.</li>
+<li>Démo en ligne en pause : l'offre gratuite de Supabase suspend le projet après une période d'inactivité.</li>
+</ul></div>
+    </section>
+
+    <nav class="suite-projets" aria-label="Autres études de cas">
+      <a href="../nova/"><span>← Précédent</span><strong>Nova</strong></a>
+      <a class="suivant" href="../budgetbot/"><span>Suivant →</span><strong>BudgetBot</strong></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <p>© 2026 Ewen Parel · site statique, sans traceur ni ressource externe</p>
+    <ul>
+      <li><a href="mailto:ewen.parel@laposte.net">E-mail</a></li>
+      <li><a href="https://www.linkedin.com/in/ewen-parel" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/Breizhimic" rel="noopener">GitHub</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

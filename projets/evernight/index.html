@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Evernight, moteur de rendu en glyphes · Ewen Parel</title>
+<meta name="description" content="Étude de cas : Evernight, jeu de rôle en C++ sur un moteur où tout est dessiné en caractères. Rendu instancié, shaders, temps d'image passé de 15,3 à 4,5 ms.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121412" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css">
+<script src="../../theme.js"></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<header class="bandeau">
+  <div class="conteneur">
+    <a class="signature" href="../../"><span class="monogramme" aria-hidden="true">EP</span>Ewen Parel</a>
+    <nav class="onglets" aria-label="Pages">
+      <ul>
+        <li><a href="../../">Accueil</a></li>
+        <li><a href="../../projets/" aria-current="page">Projets <span class="compteur">16</span></a></li>
+        <li><a href="../../securite/">Sécurité</a></li>
+        <li><a href="../../parcours/">Parcours</a></li>
+      </ul>
+    </nav>
+    <div class="actions">
+      <button class="bouton-theme" type="button" data-bouton-theme hidden>Thème : automatique</button>
+      <a class="bouton bouton-plein bouton-petit" href="mailto:ewen.parel@laposte.net">Me contacter</a>
+    </div>
+  </div>
+</header>
+
+<main id="contenu" class="conteneur">
+
+<nav class="fil-ariane" aria-label="Fil d'Ariane">
+  <ol>
+    <li><a href="../">Projets</a></li>
+    <li aria-current="page">Evernight</li>
+  </ol>
+</nav>
+
+<header class="entete-etude">
+  <p class="sur-titre apparait">Étude de cas · moteur de rendu en C++</p>
+  <h1 class="apparait apparait-2">Evernight</h1>
+  <p class="chapeau apparait apparait-3">Dessiner une île entière, herbe, eau et personnages compris, <strong>uniquement avec des caractères typographiques</strong> animés et éclairés en temps réel.</p>
+  <dl class="fiche apparait apparait-4">
+    <div><dt>Langage</dt><dd>C++17</dd></div>
+    <div><dt>Rendu</dt><dd>raylib, GLSL 330</dd></div>
+    <div><dt>Construction</dt><dd>CMake</dd></div>
+    <div><dd><a class="bouton bouton-petit" href="https://github.com/Breizhimic/evernight" rel="noopener">Code source <span class="fleche" aria-hidden="true">→</span></a></dd></div>
+  </dl>
+</header>
+
+<figure class="capture">
+  <img src="../../img/evernight-1200.webp" srcset="../../img/evernight-640.webp 640w, ../../img/evernight-1200.webp 1200w" sizes="(min-width: 72rem) 69rem, 100vw" width="1200" height="750" alt="Evernight : une place de ville la nuit, éclairée par des lanternes, avec des habitants dessinés en caractères.">
+  <figcaption>La ville de Portster, de nuit</figcaption>
+</figure>
+
+<div class="etude">
+  <nav class="sommaire" aria-label="Sommaire">
+    <p>Sommaire</p>
+    <ol>
+      <li><a href="#probleme">Le problème</a></li>
+      <li><a href="#moteur">Ce que fait le moteur</a></li>
+      <li><a href="#architecture">Architecture</a></li>
+      <li><a href="#optimisation">Mesurer avant d'optimiser</a></li>
+      <li><a href="#mesures">Mesures</a></li>
+      <li><a href="#limites">Limites</a></li>
+    </ol>
+  </nav>
+
+  <div>
+    <section id="probleme" aria-labelledby="t-probleme">
+      <h2 id="t-probleme">Le problème</h2>
+<div class="texte">
+<p>Un rendu en caractères demande des dizaines de milliers de glyphes à l'écran, chacun animé, éclairé et coloré. Envoyés un par un, ils écraseraient le processeur : il fallait que la carte graphique fasse presque tout.</p>
+<p>C'est mon projet le plus bas niveau. Il montre surtout <strong>comment je mesure avant d'optimiser</strong>.</p>
+</div>
+    </section>
+
+    <section id="moteur" aria-labelledby="t-moteur">
+      <h2 id="t-moteur">Ce que fait le moteur</h2>
+<ul class="fonctions">
+<li><strong>Atlas de glyphes</strong>chaque symbole rendu une seule fois en champ de distance signé, dans une texture 1024²</li>
+<li><strong>Rendu instancié</strong>un seul carré envoyé au GPU, recopié par glyphe : tout le sol en un appel de dessin</li>
+<li><strong>Vent</strong>les brins plient sous des rafales calculées dans le shader et s'écartent au passage du joueur</li>
+<li><strong>Eau</strong>reflet de la scène et du ciel, vagues et anneaux ; chaque case choisit son symbole selon la luminosité</li>
+<li><strong>Nuit</strong>lune, lanternes, fenêtres éclairées, ombres, pluie et brouillard</li>
+<li><strong>Le jeu</strong>carte importée d'Azgaar, combats, chevaux, barques, environ 1 200 habitants, sauvegardes</li>
+</ul>
+<figure class="capture">
+  <img src="../../img/evernight-ile-1200.webp" srcset="../../img/evernight-ile-640.webp 640w, ../../img/evernight-ile-1200.webp 1200w" sizes="(min-width: 72rem) 69rem, 100vw" width="1200" height="675" loading="lazy" decoding="async" alt="Première version du moteur : une île verte vue de haut, couverte de rochers et de colonnes, avec les compteurs de rendu affichés en haut à gauche.">
+  <figcaption>Une étape intermédiaire du moteur : île de test, rochers et colonnes habillés de glyphes, compteurs de rendu affichés.</figcaption>
+</figure>
+    </section>
+
+    <section id="architecture" aria-labelledby="t-architecture">
+      <h2 id="t-architecture">Architecture</h2>
+<div class="texte">
+<p>Le monde (carte, entités, collisions) ne dépend pas du rendu. Le rendu transforme chaque matière en glyphes, puis la carte graphique fait le reste.</p>
+</div>
+<figure class="schema">
+        <div class="defile">
+          <svg viewBox="0 0 660 270" role="img" aria-labelledby="schema-ev-titre schema-ev-desc">
+            <title id="schema-ev-titre">Pipeline de rendu d'Evernight</title>
+            <desc id="schema-ev-desc">Le monde, indépendant du rendu, est transformé en glyphes selon des recettes de matières. Les glyphes sont rangés dans un tampon d'instances, déformés par les shaders (vent, herbe écartée), puis traités par des passes d'effets limitées au sprite, pour une image en 4,5 ms.</desc>
+            <defs>
+              <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="s-pointe" d="M0 0 L10 5 L0 10 z"/></marker>
+              <marker id="fl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="s-pointe-accent" d="M0 0 L10 5 L0 10 z"/></marker>
+            </defs>
+            <rect class="s-boite" x="20" y="20" width="180" height="80" rx="8"/><text class="s-titre" x="110" y="51" text-anchor="middle">Monde</text><text class="s-ligne" x="110" y="72" text-anchor="middle">carte, entités, collisions</text><text class="s-ligne" x="110" y="88" text-anchor="middle">sans dépendre du rendu</text>
+            <rect class="s-boite" x="240" y="20" width="180" height="80" rx="8"/><text class="s-titre" x="330" y="51" text-anchor="middle">Matières</text><text class="s-ligne" x="330" y="72" text-anchor="middle">grille, symboles, couleurs</text><text class="s-ligne" x="330" y="88" text-anchor="middle">réglables à chaud</text>
+            <rect class="s-boite" x="460" y="20" width="180" height="80" rx="8"/><text class="s-titre" x="550" y="51" text-anchor="middle">Instances</text><text class="s-ligne" x="550" y="72" text-anchor="middle">un carré par glyphe</text><text class="s-ligne" x="550" y="88" text-anchor="middle">un tampon sur le GPU</text>
+            <rect class="s-boite" x="460" y="170" width="180" height="80" rx="8"/><text class="s-titre" x="550" y="201" text-anchor="middle">Shaders</text><text class="s-ligne" x="550" y="222" text-anchor="middle">vent et rafales</text><text class="s-ligne" x="550" y="238" text-anchor="middle">herbe écartée</text>
+            <rect class="s-boite" x="240" y="170" width="180" height="80" rx="8"/><text class="s-titre" x="330" y="201" text-anchor="middle">Passes d'effets</text><text class="s-ligne" x="330" y="222" text-anchor="middle">eau, pierre, nuit</text><text class="s-ligne" x="330" y="238" text-anchor="middle">limitées au sprite</text>
+            <rect class="s-boite" x="20" y="170" width="180" height="80" rx="8"/><text class="s-titre" x="110" y="201" text-anchor="middle">Image</text><text class="s-ligne" x="110" y="222" text-anchor="middle">4,5 ms par image</text><text class="s-ligne" x="110" y="238" text-anchor="middle">en 1280 × 720</text>
+            <path class="s-trait" d="M200 60 H238" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M420 60 H458" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M550 100 V168" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M460 210 H422" marker-end="url(#fl)"/>
+            <path class="s-trait" d="M240 210 H202" marker-end="url(#fl)"/>
+          </svg>
+        </div>
+        <figcaption>Le processeur prépare, la carte graphique dessine : tout le sol tient en un appel de dessin.</figcaption>
+      </figure>
+    </section>
+
+    <section id="optimisation" aria-labelledby="t-optimisation">
+      <h2 id="t-optimisation">Mesurer avant d'optimiser</h2>
+<div class="texte">
+<p>Le temps d'image est mesuré sur un trajet automatique reproductible : pilote automatique pendant 25 secondes, départ à Bolceston, en 1280 × 720, sur une RTX 4080 portable. Chaque gain ci-dessous vient d'une mesure, pas d'une intuition.</p>
+</div>
+<div class="tableau"><table>
+<thead><tr><th scope="col">Ce qui coûtait</th><th scope="col">Ce qui a changé</th></tr></thead>
+<tbody>
+<tr><th scope="row">Déformation des personnages par le processeur : environ 9 ms pour une vingtaine de personnages</th><td>Déformation sur le GPU : le processeur ne calcule plus que la pose des os, une cinquantaine de matrices.</td></tr>
+<tr><th scope="row">Mini-carte redessinée à chaque image : 3 ms</th><td>Gardée dans une image plus grande que la vue, redessinée seulement quand le joueur en sort.</td></tr>
+<tr><th scope="row">Passes d'effets appliquées à tout l'écran</th><td>Limitées au rectangle du sprite (test « scissor »).</td></tr>
+<tr><th scope="row">Tout le sol envoyé au GPU</th><td>Envoi limité à environ 120 000 glyphes par image.</td></tr>
+<tr><th scope="row">Journal écrit sur le disque ligne par ligne</th><td>Écrit d'un bloc, sans les lignes « VAO » de raylib.</td></tr>
+</tbody>
+</table></div>
+    </section>
+
+    <section id="mesures" aria-labelledby="t-mesures">
+      <h2 id="t-mesures">Mesures</h2>
+<ul class="mesures">
+<li>
+<p class="quoi">Temps d'image</p>
+<p class="avant-apres"><span class="avant">15,3 ms</span><span class="apres">4,5 ms</span></p>
+<p class="pourquoi">Environ 3,4 fois plus rapide, sur le même trajet.</p>
+</li>
+<li>
+<p class="quoi">Appels de dessin pour tout le sol</p>
+<p class="avant-apres"><span class="apres">1</span></p>
+<p class="pourquoi">Un seul carré recopié par glyphe grâce au rendu instancié.</p>
+</li>
+<li>
+<p class="quoi">Habitants simulés</p>
+<p class="avant-apres"><span class="apres">~1 200</span></p>
+<p class="pourquoi">Qui flânent, parlent et réagissent aux combats.</p>
+</li>
+</ul>
+    </section>
+
+    <section id="limites" aria-labelledby="t-limites">
+      <h2 id="t-limites">Limites</h2>
+<div class="texte"><ul>
+<li>Compilation sous Windows avec Visual Studio 2022.</li>
+<li>Mesures faites sur une seule machine, une RTX 4080 portable.</li>
+<li>Les données de la carte ne sont pas versionnées : il faut les régénérer, en 15 s environ.</li>
+</ul></div>
+<div class="texte">
+<p>Crédits : modèles KayKit et Quaternius, sons Kenney (CC0), police DejaVu Sans Mono. Rendu inspiré du travail d'Ansenjeo ; univers, code et réglages originaux.</p>
+</div>
+    </section>
+
+    <nav class="suite-projets" aria-label="Autres études de cas">
+      <a href="../bibliobot/"><span>← Précédent</span><strong>BiblioBot</strong></a>
+      <a class="suivant" href="../trading/"><span>Suivant →</span><strong>Trading</strong></a>
+    </nav>
+  </div>
+</div>
+
+</main>
+
+<footer class="pied">
+  <div class="conteneur">
+    <p>© 2026 Ewen Parel · site statique, sans traceur ni ressource externe</p>
+    <ul>
+      <li><a href="mailto:ewen.parel@laposte.net">E-mail</a></li>
+      <li><a href="https://www.linkedin.com/in/ewen-parel" rel="noopener">LinkedIn</a></li>
+      <li><a href="https://github.com/Breizhimic" rel="noopener">GitHub</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>
